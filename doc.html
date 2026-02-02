@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ask doctors</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            color: #333;
+            direction: rtl;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body.night-mode {
+            background-color: #333;
+            color: #f4f4f4;
+        }
+
+        .container {
+            width: 80%;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .post {
+            background-color: #fff;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body.night-mode .post {
+            background-color: #444;
+            color: #f4f4f4;
+        }
+
+        h2 {
+            color: #007BFF;
+        }
+
+        a {
+            color: #007BFF;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .doctor-image {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin-bottom: 10px;
+        }
+
+        .theme-switcher {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px;
+            background-color: #007BFF;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .comment-section {
+            margin-top: 20px;
+        }
+
+        .comment-section textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            margin-bottom: 10px;
+        }
+
+        .comment-section button {
+            padding: 10px 20px;
+            background-color: #007BFF;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .comments-list {
+            margin-top: 10px;
+        }
+
+        .comment {
+            background-color: #f9f9f9;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 5px;
+            border: 1px solid #ddd;
+        }
+
+        body.night-mode .comment {
+            background-color: #555;
+            border-color: #444;
+        }
+
+        .rating-section {
+            margin-top: 10px;
+        }
+
+        .rating-section span {
+            cursor: pointer;
+            font-size: 24px;
+            color: #ffd700;
+        }
+
+        .like-section {
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .like-section button {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #ccc;
+            margin-right: 10px;
+        }
+
+        .like-section button.liked {
+            color: #ff0000;
+        }
+
+        .rating-info {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-switcher" onclick="toggleTheme()">☀️</button>
+    <div class="container">
+        <div class="post">
+            <h2>I am Dr. Angel a health specialist</h2>
+            <img src="doctor1.jpg" alt="Doctor 1" class="doctor-image">
+            <p>DJ KOHANO <span class="rating-info">(متوسط التقييم: <span class="average-rating">0</span> من <span class="total-ratings">0</span> تقييم)</span></p>
+            <p>You can send your consultation and I will provide you with your feedback</p>
+            <p>Email: <a href="mailto:fjohan.ne@alexander.github.com">fjohan.ne@alexander.github.com</a></p>
+            <p>I WON D JUNNINGS</p>
+
+            <div class="comment-section">
+                <textarea placeholder="اكتب تعليقك هنا..."></textarea>
+                <button onclick="addComment(this)">إضافة تعليق</button>
+                <div class="comments-list"></div>
+            </div>
+
+            <div class="rating-section">
+                <span onclick="rateDoctor(this, 1)">&#9733;</span>
+                <span onclick="rateDoctor(this, 2)">&#9733;</span>
+                <span onclick="rateDoctor(this, 3)">&#9733;</span>
+                <span onclick="rateDoctor(this, 4)">&#9733;</span>
+                <span onclick="rateDoctor(this, 5)">&#9733;</span>
+            </div>
+
+            <div class="like-section">
+                <button onclick="toggleLike(this)">❤️</button>
+                <span class="like-count">0</span>
+            </div>
+        </div>
+
+        <div class="post">
+            <h2>I am Dr.Angel a health specialist</h2>
+            <img src="doctor2.jpg" alt="Doctor 2" class="doctor-image">
+            <p>DJ LINAN <span class="rating-info">(متوسط التقييم: <span class="average-rating">0</span> من <span class="total-ratings">0</span> تقييم)</span></p>
+            <p>You can send your consultation and I will provide you with your feedback</p>
+            <p>Email: <a href="mailto:lanzelo7@gyngguaperright.com">lanzelo7@gyngguaperright.com</a></p>
+            <p>D GONE O CONTENTS</p>
+
+            <div class="comment-section">
+                <textarea placeholder="اكتب تعليقك هنا..."></textarea>
+                <button onclick="addComment(this)">إضافة تعليق</button>
+                <div class="comments-list"></div>
+            </div>
+
+            <div class="rating-section">
+                <span onclick="rateDoctor(this, 1)">&#9733;</span>
+                <span onclick="rateDoctor(this, 2)">&#9733;</span>
+                <span onclick="rateDoctor(this, 3)">&#9733;</span>
+                <span onclick="rateDoctor(this, 4)">&#9733;</span>
+                <span onclick="rateDoctor(this, 5)">&#9733;</span>
+            </div>
+
+            <div class="like-section">
+                <button onclick="toggleLike(this)">❤️</button>
+                <span class="like-count">0</span>
+            </div>
+        </div>
+
+        <div class="post">
+            <h2>I am Dr.Angel a health specialist</h2>
+            <img src="doctor3.jpg" alt="Doctor 3" class="doctor-image">
+            <p>DJ LISKAN <span class="rating-info">(متوسط التقييم: <span class="average-rating">0</span> من <span class="total-ratings">0</span> تقييم)</span></p>
+            <p>You can send your consultation and I will provide you with your feedback</p>
+            <p>Email: <a href="mailto:mislay94@gmail.com">mislay94@gmail.com</a></p>
+            <p> O Comments</p>
+
+            <div class="comment-section">
+                <textarea placeholder="اكتب تعليقك هنا..."></textarea>
+                <button onclick="addComment(this)">إضافة تعليق</button>
+                <div class="comments-list"></div>
+            </div>
+
+            <div class="rating-section">
+                <span onclick="rateDoctor(this, 1)">&#9733;</span>
+                <span onclick="rateDoctor(this, 2)">&#9733;</span>
+                <span onclick="rateDoctor(this, 3)">&#9733;</span>
+                <span onclick="rateDoctor(this, 4)">&#9733;</span>
+                <span onclick="rateDoctor(this, 5)">&#9733;</span>
+            </div>
+
+            <div class="like-section">
+                <button onclick="toggleLike(this)">❤️</button>
+                <span class="like-count">0</span>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.querySelectorAll('a[href^="mailto"]').forEach(emailLink => {
+            emailLink.addEventListener('click', function(event) {
+                alert('سيتم فتح بريدك الإلكتروني لإرسال رسالة إلى ' + this.getAttribute('href').replace('mailto:', ''));
+            });
+        });
+
+        function toggleTheme() {
+            const body = document.body;
+            body.classList.toggle('night-mode');
+            const themeButton = document.querySelector('.theme-switcher');
+            if (body.classList.contains('night-mode')) {
+                themeButton.textContent = '🌙';
+            } else {
+                themeButton.textContent = '☀️';
+            }
+        }
+
+        function addComment(button) {
+            const commentSection = button.previousElementSibling;
+            const commentText = commentSection.value;
+            if (commentText.trim() !== "") {
+                const commentsList = button.parentElement.querySelector('.comments-list');
+                const commentDiv = document.createElement('div');
+                commentDiv.className = 'comment';
+                commentDiv.textContent = commentText;
+                commentsList.appendChild(commentDiv);
+                commentSection.value = ""; // مسح حقل التعليق بعد الإضافة
+            } else {
+                alert('الرجاء إدخال تعليق قبل الإضافة.');
+            }
+        }
+
+        function rateDoctor(star, rating) {
+            const stars = star.parentElement.children;
+            for (let i = 0; i < stars.length; i++) {
+                if (i < rating) {
+                    stars[i].style.color = '#ffd700';
+                } else {
+                    stars[i].style.color = '#ccc';
+                }
+            }
+
+            const post = star.closest('.post');
+            const totalRatings = post.querySelector('.total-ratings');
+            const averageRating = post.querySelector('.average-rating');
+
+            let currentTotal = parseInt(totalRatings.textContent);
+            let currentAverage = parseFloat(averageRating.textContent);
+
+            const newTotal = currentTotal + 1;
+            const newAverage = ((currentAverage * currentTotal) + rating) / newTotal;
+
+            totalRatings.textContent = newTotal;
+            averageRating.textContent = newAverage.toFixed(1);
+        }
+
+        function toggleLike(button) {
+            const likeSection = button.parentElement;
+            const likeCount = likeSection.querySelector('.like-count');
+            let count = parseInt(likeCount.textContent);
+
+            if (button.classList.contains('liked')) {
+                count -= 1;
+                button.classList.remove('liked');
+            } else {
+                count += 1;
+                button.classList.add('liked');
+            }
+
+            likeCount.textContent = count;
+        }
+    </script>
+</body>
+</html>

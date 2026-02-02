@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/Favicon.png" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script> <!-- SheetJS -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> <!-- Chart.js -->
+  <title>Body Mass Index Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f1f5;
+      color: #333;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .header {
+      background-color: #1f6e68;
+      color: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 2rem;
+    }
+
+    .header p {
+      margin: 10px 0;
+    }
+
+    .calculator {
+      background-color: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-control {
+      margin-bottom: 15px;
+    }
+
+    .form-control label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    .form-control input,
+    .form-control select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    .container-result {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .result {
+      font-size: 3rem;
+      font-weight: bold;
+      color: #1f6e68;
+    }
+
+    .result-text {
+      margin-top: 10px;
+    }
+
+    .food-table {
+      background-color: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 20px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .food-table h2 {
+      margin-top: 0;
+    }
+
+    .food-table ul {
+      list-style-type: none;
+      padding: 0;
+    }
+
+    .food-table ul li {
+      padding: 10px;
+      border-bottom: 1px solid #ccc;
+    }
+
+    .food-table ul li:last-child {
+      border-bottom: none;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 20px;
+      padding: 10px;
+      background-color: #1f6e68;
+      color: white;
+      border-radius: 10px;
+    }
+
+    .chart-container {
+      margin-top: 20px;
+      background-color: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .explanation {
+      display: flex;
+      align-items: center;
+      margin-top: 40px;
+    }
+
+    .explanation img {
+      max-width: 100%;
+      border-radius: 10px;
+    }
+
+    .explanation .content {
+      margin-left: 20px;
+    }
+
+    .explanation .content h2 {
+      margin-top: 0;
+    }
+
+    .positive-habits {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 40px;
+    }
+
+    .positive-habits div {
+      flex: 1;
+      margin: 0 10px;
+      text-align: center;
+    }
+
+    .positive-habits img {
+      width: 50px;
+      height: 50px;
+    }
+
+    .limitations {
+      margin-top: 40px;
+    }
+
+    .limitations .cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .limitations .card {
+      flex: 1 1 calc(33.333% - 40px);
+      background-color: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .limitations .card h4 {
+      margin-top: 0;
+    }
+
+    .limitations .card a {
+      color: #1f6e68;
+      text-decoration: none;
+    }
+
+    .limitations .card a:hover {
+      text-decoration: underline;
+    }
+
+    .food-schedule {
+      margin-top: 20px;
+      background-color: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .food-schedule table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .food-schedule th,
+    .food-schedule td {
+      padding: 10px;
+      border: 1px solid #ccc;
+      text-align: center;
+    }
+
+    .food-schedule th {
+      background-color: #1f6e68;
+      color: white;
+    }
+
+    .food-image {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .food-image img {
+      max-width: 100%;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+
+<body>
+<div class="container">
+  <!-- صفحة تسجيل الدخول -->
+  <div id="loginPage">
+    <header class="header">
+      <h1>Login</h1>
+    </header>
+    <div class="calculator">
+      <div class="form">
+        <div class="form-control">
+          <label for="username">Username</label>
+          <input type="text" id="username" placeholder="Enter your username" />
+        </div>
+        <div class="form-control">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Enter your password" />
+        </div>
+        <button onclick="login()">Login</button>
+        <button onclick="showRegisterPage()">Create New Account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- صفحة إنشاء حساب جديد -->
+  <div id="registerPage" style="display: none;">
+    <header class="header">
+      <h1>Register</h1>
+    </header>
+    <div class="calculator">
+      <div class="form">
+        <div class="form-control">
+          <label for="newUsername">Username</label>
+          <input type="text" id="newUsername" placeholder="Enter your username" />
+        </div>
+        <div class="form-control">
+          <label for="newPassword">Password</label>
+          <input type="password" id="newPassword" placeholder="Enter your password" />
+        </div>
+        <button onclick="register()">Register</button>
+        <button onclick="showLoginPage()">Back to Login</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- الصفحة الرئيسية بعد تسجيل الدخول -->
+  <div id="mainPage" style="display: none;">
+    <header class="header">
+      <h1>Body Mass Index Calculator #BMI</h1>
+      <p>Welcome, <span id="loggedInUser"></span>!</p>
+      <button onclick="logout()">Logout</button>
+      <button id="downloadExcelButton" onclick="downloadExcel()" style="display: none;">Download Excel</button>
+    </header>
+    <div class="calculator">
+      <div class="form">
+        <h3>Enter your details below</h3>
+        <div class="form-control">
+          <label for="height">Height (cm)</label>
+          <input type="number" id="height" placeholder="Enter your height" />
+        </div>
+        <div class="form-control">
+          <label for="weight">Weight (kg)</label>
+          <input type="number" id="weight" placeholder="Enter your weight" />
+        </div>
+        <div class="form-control">
+          <label for="age">Age</label>
+          <input type="number" id="age" placeholder="Enter your age" />
+        </div>
+        <div class="form-control">
+          <label for="gender">Gender</label>
+          <select id="gender">
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+          </select>
+        </div>
+        <div class="form-control">
+          <label for="healthCondition">Health Condition</label>
+          <input type="text" id="healthCondition" placeholder="Enter your health condition" />
+        </div>
+        <button onclick="calculateBMI()">Calculate BMI</button>
+      </div>
+      <div class="container-result" id="container-result">
+        <div class="bmi" id="bmi">
+          <div class="result-heading" id="result-heading">
+            <p>Your BMI is...</p>
+            <div class="result" id="result">23.4</div>
+          </div>
+          <div class="result-text">
+            <p>Your BMI suggests you're <span id="classification"></span>. <span id="motivationalMessage"></span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- عرض الصورة الغذائية المناسبة -->
+    <div class="food-image" id="foodImage" style="display: none;">
+      <img id="foodTableImage" src="" alt="Food Table" />
+      <button onclick="downloadFoodImage()" style="margin-top: 10px;">Download Food Table</button>
+    </div>
+
+    <!-- رسم بياني لتطور حالة المستخدم -->
+    <div class="chart-container">
+      <canvas id="bmiChart"></canvas>
+    </div>
+
+    <!-- قسم التفسير والجدول الغذائي -->
+    <section class="explanation">
+      <div class="content">
+        <h2>Your food table</h2>
+        <p>
+          Please keep up with the food table and come back on the 2nd of November. Password: (1234)
+        </p>
+      </div>
+    </section>
+
+    <!-- قسم العادات الصحية -->
+    <section class="positive-habits">
+      <div>
+        <img src="assets/images/icon-eating.svg" alt="eating" />
+        <div>
+          <h3>Healthy Eating</h3>
+          <p>
+            Healthy eating promotes weight control, disease prevention, better digestion, immunity, mental clarity, and mood.
+          </p>
+        </div>
+      </div>
+      <div>
+        <img src="assets/images/icon-exercise.svg" alt="exercise" />
+        <div>
+          <h3>Regular exercise</h3>
+          <p>
+            Exercise improves fitness, aids weight control, elevates mood, and reduces disease risk, fostering wellness and longevity.
+          </p>
+        </div>
+      </div>
+      <div>
+        <img src="assets/images/icon-sleep.svg" alt="sleep" />
+        <div>
+          <h3>Adequate sleep</h3>
+          <p>
+            Sleep enhances mental clarity, emotional stability, and physical wellness, promoting overall restoration and rejuvenation.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- قسم الأسئلة والأطباء -->
+    <section class="limitations">
+      <img src="assets/images/pattern-curved-line-right.svg" alt="curve" class="curve">
+      <div class="limitations-content">
+        <h2>What is BMI?</h2>
+        <p>
+          The BMI range is 18.5 to 24.9. A healthy weight Maintaining a healthy weight may reduce your chances of developing health problems later in life, such as obesity and type 2 diabetes. Aim for a nutritious diet that is low in fat and sugar and includes plenty of fruits and vegetables. In addition, get regular physical activity, ideally about 30 minutes a day, five days a week.
+        </p>
+      </div>
+      <div class="cards">
+        <div class="card gender">
+          <div class="card-heading">
+            <img src="assets/images/icon-gender.svg" alt="" />
+            <h4>What are the different BMI categories?</h4>
+          </div>
+          <p>
+            Under BMI classification categories are: Less than 18.5, Very thin from 18.5 to 24.9, Normal weight from 25 to 29.9, Overweight from 30 and above.
+          </p>
+        </div>
+        <div class="card age">
+          <div class="card-heading">
+            <img src="assets/images/icon-age.svg" alt="" />
+            <h4>Are there any general tips to improve health?</h4>
+          </div>
+          <p>
+            Make sure to drink plenty of water, try to maintain your physical activity regularly, and avoid processed foods and excess sugars.
+          </p>
+        </div>
+        <div class="card muscle">
+          <div class="card-heading">
+            <img src="assets/images/icon-muscle.svg" alt="" />
+            <h4>How can I have a proper diet?</h4>
+          </div>
+          <p>
+            Based on the BMI classification, we can determine the appropriate type of diet. If your weight is normal, your goal is to maintain your weight by following a balanced diet and exercising. If you are overweight or obese, you may need to reduce calories and improve your meal plan, while consulting a nutritionist. If you are thin, you may need to increase calories and eat foods rich in protein.
+          </p>
+        </div>
+        <div class="card pregnancy">
+          <div class="card-heading">
+            <img src="assets/images/icon-pregnancy.svg" alt="" />
+            <h4>Are there any certified doctors?</h4>
+          </div>
+          <p>
+            Yes, there are highly qualified certified doctors in the field of nutrition.
+          </p>
+        </div>
+        <div class="card race">
+          <div class="card-heading">
+            <img src="assets/images/icon-race.svg" alt="" />
+            <h4>Ask our doctors</h4>
+          </div>
+          <!-- رابط Ask Doctor -->
+          <a href="doc.html" target="_blank">Ask DOC</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<footer>
+  <center><small>
+    <p>&copy;
+      <script>document.write(new Date().getFullYear())</script>Developed by mohamed_Ehab(1M14)
+    </p>
+  </small>
+  </center>
+</footer>
+<script>
+  // بيانات المستخدمين
+  let users = JSON.parse(localStorage.getItem('users')) || [];
+  let currentUser = null;
+  let bmiHistory = JSON.parse(localStorage.getItem('bmiHistory')) || [];
+  let bmiChart = null; // متغير لحفظ الرسم البياني
+
+  // عرض صفحة تسجيل الدخول
+  function showLoginPage() {
+    document.getElementById('loginPage').style.display = 'block';
+    document.getElementById('registerPage').style.display = 'none';
+    document.getElementById('mainPage').style.display = 'none';
+  }
+
+  // عرض صفحة إنشاء حساب جديد
+  function showRegisterPage() {
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('registerPage').style.display = 'block';
+    document.getElementById('mainPage').style.display = 'none';
+  }
+
+  // تسجيل الدخول
+  function login() {
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    const user = users.find(u => u.username === username && u.password === password);
+    if (user) {
+      currentUser = user;
+      document.getElementById('loggedInUser').textContent = currentUser.username;
+      document.getElementById('loginPage').style.display = 'none';
+      document.getElementById('mainPage').style.display = 'block';
+      updateChart();
+      showDownloadButton(); // عرض زر التنزيل إذا كان المستخدم مسؤولاً
+    } else {
+      alert('Invalid username or password!');
+    }
+  }
+
+  // إنشاء حساب جديد
+  function register() {
+    const newUsername = document.getElementById('newUsername').value;
+    const newPassword = document.getElementById('newPassword').value;
+    const role = 'user'; // افتراضيًا يكون المستخدم عادي
+    if (newUsername && newPassword) {
+      users.push({ username: newUsername, password: newPassword, role });
+      localStorage.setItem('users', JSON.stringify(users));
+      alert('Account created successfully!');
+      showLoginPage();
+    } else {
+      alert('Please fill all fields!');
+    }
+  }
+
+  // تسجيل الخروج
+  function logout() {
+    currentUser = null;
+    showLoginPage();
+  }
+
+  // حساب الـ BMI وحفظ البيانات
+  function calculateBMI() {
+    const height = parseFloat(document.getElementById('height').value);
+    const weight = parseFloat(document.getElementById('weight').value);
+    const age = parseInt(document.getElementById('age').value);
+    const gender = document.getElementById('gender').value;
+    const healthCondition = document.getElementById('healthCondition').value;
+
+    if (height && weight && age && gender && healthCondition) {
+      const bmi = (weight / ((height / 100) ** 2)).toFixed(2);
+      document.getElementById('result').textContent = bmi;
+
+      let classification = '';
+      let motivationalMessage = '';
+      let foodImage = '';
+
+      if (bmi < 18.5) {
+        classification = 'Underweight';
+        motivationalMessage = 'Try to gain weight by eating healthy and calorie-rich foods.';
+        foodImage = 'assets/images/2.jpg'; // صورة الجدول الغذائي للنحافة
+      } else if (bmi >= 18.5 && bmi < 25) {
+        classification = 'Normal weight';
+        motivationalMessage = 'Maintain your healthy weight by following a balanced diet and exercising.';
+        foodImage = 'assets/images/1.jpg'; // صورة الجدول الغذائي للوزن الطبيعي
+      } else {
+        classification = 'Obese';
+        motivationalMessage = 'Consult a doctor or nutritionist to help you lose weight.';
+        foodImage = 'assets/images/3.jpg'; // صورة الجدول الغذائي للسمنة
+      }
+
+      document.getElementById('classification').textContent = classification;
+      document.getElementById('motivationalMessage').textContent = motivationalMessage;
+
+      // عرض الصورة الغذائية المناسبة
+      const foodImageElement = document.getElementById('foodTableImage');
+      foodImageElement.src = foodImage;
+      document.getElementById('foodImage').style.display = 'block';
+
+      // حفظ البيانات في ملف Excel
+      const data = {
+        username: currentUser.username,
+        height,
+        weight,
+        age,
+        gender,
+        healthCondition,
+        bmi,
+        classification,
+        date: new Date().toLocaleString()
+      };
+      saveToExcel(data);
+
+      // حفظ البيانات في الـ BMI History
+      bmiHistory.push({ username: currentUser.username, bmi, date: new Date().toLocaleString() });
+      localStorage.setItem('bmiHistory', JSON.stringify(bmiHistory));
+
+      // تحديث الرسم البياني
+      updateChart();
+
+      // تنزيل ملف Excel تلقائيًا
+      downloadExcel();
+    } else {
+      alert('Please fill all fields!');
+    }
+  }
+
+  // حفظ البيانات في ملف Excel
+  function saveToExcel(data) {
+    let workbook;
+    let worksheet;
+
+    // محاولة قراءة الملف الحالي إذا كان موجودًا
+    try {
+      const file = localStorage.getItem('bmi_data');
+      if (file) {
+        workbook = XLSX.read(file, { type: 'binary' });
+        worksheet = workbook.Sheets[workbook.SheetNames[0]];
+      } else {
+        workbook = XLSX.utils.book_new();
+        worksheet = XLSX.utils.json_to_sheet([data]);
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'BMI Data');
+      }
+    } catch (e) {
+      workbook = XLSX.utils.book_new();
+      worksheet = XLSX.utils.json_to_sheet([data]);
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'BMI Data');
+    }
+
+    // إضافة البيانات الجديدة إلى الملف
+    const existingData = XLSX.utils.sheet_to_json(worksheet);
+    existingData.push(data);
+    XLSX.utils.sheet_add_json(worksheet, existingData);
+
+    // حفظ الملف في localStorage
+    const file = XLSX.write(workbook, { bookType: 'xlsx', type: 'binary' });
+    localStorage.setItem('bmi_data', file);
+  }
+
+  // تنزيل ملف Excel
+  function downloadExcel() {
+    const file = localStorage.getItem('bmi_data');
+    if (file) {
+      const blob = new Blob([s2ab(file)], { type: 'application/octet-stream' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'bmi_data.xlsx';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } else {
+      alert('No data available to download!');
+    }
+  }
+
+  // تحويل البيانات النصية إلى ArrayBuffer
+  function s2ab(s) {
+    const buf = new ArrayBuffer(s.length);
+    const view = new Uint8Array(buf);
+    for (let i = 0; i < s.length; i++) view[i] = s.charCodeAt(i) & 0xff;
+    return buf;
+  }
+
+  // عرض زر التنزيل إذا كان المستخدم مسؤولاً
+  function showDownloadButton() {
+    const downloadButton = document.getElementById('downloadExcelButton');
+    if (currentUser && currentUser.role === 'admin') {
+      downloadButton.style.display = 'block';
+    } else {
+      downloadButton.style.display = 'none';
+    }
+  }
+
+  // تحديث الرسم البياني
+  function updateChart() {
+    const userBmiHistory = bmiHistory.filter(entry => entry.username === currentUser.username);
+    const dates = userBmiHistory.map(entry => entry.date);
+    const bmis = userBmiHistory.map(entry => entry.bmi);
+
+    const ctx = document.getElementById('bmiChart').getContext('2d');
+
+    // إذا كان هناك رسم بياني قديم، قم بتدميره
+    if (bmiChart) {
+      bmiChart.destroy();
+    }
+
+    // إنشاء رسم بياني جديد
+    bmiChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: dates,
+        datasets: [{
+          label: 'BMI Over Time',
+          data: bmis,
+          borderColor: '#1f6e68',
+          fill: false
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          x: {
+            display: true,
+            title: {
+              display: true,
+              text: 'Date'
+            }
+          },
+          y: {
+            display: true,
+            title: {
+              display: true,
+              text: 'BMI'
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // تنزيل الصورة الغذائية
+  function downloadFoodImage() {
+    const foodImageElement = document.getElementById('foodTableImage');
+    const imageUrl = foodImageElement.src;
+
+    if (imageUrl) {
+      const link = document.createElement('a');
+      link.href = imageUrl;
+      link.download = 'food_table.jpg'; // اسم الملف الذي سيتم تنزيله
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } else {
+      alert('No image available to download!');
+    }
+  }
+
+  // عرض صفحة تسجيل الدخول عند التحميل
+  showLoginPage();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</body>
+
+</html>
